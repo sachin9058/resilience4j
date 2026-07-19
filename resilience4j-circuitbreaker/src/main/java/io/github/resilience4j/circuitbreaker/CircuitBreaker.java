@@ -35,23 +35,36 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
- * A CircuitBreaker instance is thread-safe can be used to decorate multiple requests.
+ * A CircuitBreaker instance is thread-safe can be used to decorate multiple
+ * requests.
  * <p>
- * A {@link CircuitBreaker} manages the state of a backend system. The CircuitBreaker is implemented
- * via a finite state machine with five states: CLOSED, OPEN, HALF_OPEN, DISABLED AND FORCED_OPEN.
- * The CircuitBreaker does not know anything about the backend's state by itself, but uses the
- * information provided by the decorators via {@link CircuitBreaker#onSuccess} and {@link
- * CircuitBreaker#onError} events. Before communicating with the backend, the permission to do so
- * must be obtained via the method {@link CircuitBreaker#tryAcquirePermission()}.
+ * A {@link CircuitBreaker} manages the state of a backend system. The
+ * CircuitBreaker is implemented
+ * via a finite state machine with five states: CLOSED, OPEN, HALF_OPEN,
+ * DISABLED AND FORCED_OPEN.
+ * The CircuitBreaker does not know anything about the backend's state by
+ * itself, but uses the
+ * information provided by the decorators via {@link CircuitBreaker#onSuccess}
+ * and {@link
+ * CircuitBreaker#onError} events. Before communicating with the backend, the
+ * permission to do so
+ * must be obtained via the method
+ * {@link CircuitBreaker#tryAcquirePermission()}.
  * <p>
- * The state of the CircuitBreaker changes from CLOSED to OPEN when the failure rate is greater than or
- * equal to a (configurable) threshold. Then, all access to the backend is rejected for a (configurable) time
+ * The state of the CircuitBreaker changes from CLOSED to OPEN when the failure
+ * rate is greater than or
+ * equal to a (configurable) threshold. Then, all access to the backend is
+ * rejected for a (configurable) time
  * duration. No further calls are permitted.
  * <p>
- * After the time duration has elapsed, the CircuitBreaker state changes from OPEN to HALF_OPEN and
- * allows a number of calls to see if the backend is still unavailable or has become available
- * again. If the failure rate is greater than or equal to the configured threshold, the state changes back to OPEN.
- * If the failure rate is below or equal to the threshold, the state changes back to CLOSED.
+ * After the time duration has elapsed, the CircuitBreaker state changes from
+ * OPEN to HALF_OPEN and
+ * allows a number of calls to see if the backend is still unavailable or has
+ * become available
+ * again. If the failure rate is greater than or equal to the configured
+ * threshold, the state changes back to OPEN.
+ * If the failure rate is below or equal to the threshold, the state changes
+ * back to CLOSED.
  */
 public interface CircuitBreaker {
 
@@ -90,16 +103,15 @@ public interface CircuitBreaker {
      * @return a supplier which is decorated by a CircuitBreaker.
      */
     static <T> Supplier<CompletionStage<T>> decorateCompletionStage(
-        CircuitBreaker circuitBreaker,
-        Supplier<CompletionStage<T>> supplier
-    ) {
+            CircuitBreaker circuitBreaker,
+            Supplier<CompletionStage<T>> supplier) {
         return () -> {
 
             final CompletableFuture<T> promise = new CompletableFuture<>();
 
             if (!circuitBreaker.tryAcquirePermission()) {
                 promise.completeExceptionally(
-                    CallNotPermittedException.createCallNotPermittedException(circuitBreaker));
+                        CallNotPermittedException.createCallNotPermittedException(circuitBreaker));
 
             } else {
                 final long start = circuitBreaker.getCurrentTimestamp();
@@ -109,7 +121,7 @@ public interface CircuitBreaker {
                         if (throwable != null) {
                             if (throwable instanceof Exception) {
                                 circuitBreaker
-                                    .onError(duration, circuitBreaker.getTimestampUnit(), throwable);
+                                        .onError(duration, circuitBreaker.getTimestampUnit(), throwable);
                             }
                             promise.completeExceptionally(throwable);
                         } else {
@@ -288,7 +300,7 @@ public interface CircuitBreaker {
      * @return a function which is decorated by a CircuitBreaker.
      */
     static <T, R> Function<T, R> decorateFunction(CircuitBreaker circuitBreaker,
-        Function<T, R> function) {
+            Function<T, R> function) {
         return (T t) -> {
             circuitBreaker.acquirePermission();
             final long start = circuitBreaker.getCurrentTimestamp();
@@ -315,7 +327,8 @@ public interface CircuitBreaker {
      * @param <R>            the type of the result of the function
      * @return a function which is decorated by a CircuitBreaker.
      */
-    static <T, R> CheckedFunction<T, R> decorateCheckedFunction(CircuitBreaker circuitBreaker, CheckedFunction<T, R> function) {
+    static <T, R> CheckedFunction<T, R> decorateCheckedFunction(CircuitBreaker circuitBreaker,
+            CheckedFunction<T, R> function) {
         return (T t) -> {
             circuitBreaker.acquirePermission();
             final long start = circuitBreaker.getCurrentTimestamp();
@@ -357,8 +370,10 @@ public interface CircuitBreaker {
     /**
      * Creates a CircuitBreaker with a custom CircuitBreaker configuration.
      * <p>
-     * The {@code tags} passed will be appended to the tags already configured for the registry.
-     * When tags (keys) of the two collide the tags passed with this method will override the tags
+     * The {@code tags} passed will be appended to the tags already configured for
+     * the registry.
+     * When tags (keys) of the two collide the tags passed with this method will
+     * override the tags
      * of the registry.
      *
      * @param name                 the name of the CircuitBreaker
@@ -374,35 +389,42 @@ public interface CircuitBreaker {
      * Creates a CircuitBreaker with a custom CircuitBreaker configuration.
      *
      * @param name                         the name of the CircuitBreaker
-     * @param circuitBreakerConfigSupplier a supplier of a custom CircuitBreaker configuration
+     * @param circuitBreakerConfigSupplier a supplier of a custom CircuitBreaker
+     *                                     configuration
      * @return a CircuitBreaker with a custom CircuitBreaker configuration.
      */
     static CircuitBreaker of(String name,
-        Supplier<CircuitBreakerConfig> circuitBreakerConfigSupplier) {
+            Supplier<CircuitBreakerConfig> circuitBreakerConfigSupplier) {
         return new CircuitBreakerStateMachine(name, circuitBreakerConfigSupplier);
     }
 
     /**
      * Creates a CircuitBreaker with a custom CircuitBreaker configuration.
      * <p>
-     * The {@code tags} passed will be appended to the tags already configured for the registry.
-     * When tags (keys) of the two collide the tags passed with this method will override the tags
+     * The {@code tags} passed will be appended to the tags already configured for
+     * the registry.
+     * When tags (keys) of the two collide the tags passed with this method will
+     * override the tags
      * of the registry.
      *
      * @param name                         the name of the CircuitBreaker
-     * @param circuitBreakerConfigSupplier a supplier of a custom CircuitBreaker configuration
+     * @param circuitBreakerConfigSupplier a supplier of a custom CircuitBreaker
+     *                                     configuration
      * @param tags                         tags added to the CircuitBreaker
      * @return a CircuitBreaker with a custom CircuitBreaker configuration.
      */
     static CircuitBreaker of(String name,
-        Supplier<CircuitBreakerConfig> circuitBreakerConfigSupplier, Map<String, String> tags) {
+            Supplier<CircuitBreakerConfig> circuitBreakerConfigSupplier, Map<String, String> tags) {
         return new CircuitBreakerStateMachine(name, circuitBreakerConfigSupplier, tags);
     }
 
     /**
-     * Returns a supplier of type Future which is decorated by a CircuitBreaker. The elapsed time
-     * includes {@link Future#get()} evaluation time even if the underlying call took less time to
-     * return. Any delays in evaluating Future by caller will add towards total time.
+     * Returns a supplier of type Future which is decorated by a CircuitBreaker. The
+     * elapsed time
+     * includes {@link Future#get()} evaluation time even if the underlying call
+     * took less time to
+     * return. Any delays in evaluating Future by caller will add towards total
+     * time.
      *
      * @param circuitBreaker the CircuitBreaker
      * @param supplier       the original supplier
@@ -410,12 +432,12 @@ public interface CircuitBreaker {
      * @return a supplier which is decorated by a CircuitBreaker.
      */
     static <T> Supplier<Future<T>> decorateFuture(CircuitBreaker circuitBreaker,
-        Supplier<Future<T>> supplier) {
+            Supplier<Future<T>> supplier) {
         return () -> {
             if (!circuitBreaker.tryAcquirePermission()) {
                 CompletableFuture<T> promise = new CompletableFuture<>();
                 promise.completeExceptionally(
-                    CallNotPermittedException.createCallNotPermittedException(circuitBreaker));
+                        CallNotPermittedException.createCallNotPermittedException(circuitBreaker));
                 return promise;
             } else {
                 final long start = circuitBreaker.getCurrentTimestamp();
@@ -431,14 +453,20 @@ public interface CircuitBreaker {
     }
 
     /**
-     * Acquires a permission to execute a call, only if one is available at the time of invocation.
+     * Acquires a permission to execute a call, only if one is available at the time
+     * of invocation.
      * If a call is not permitted, the number of not permitted calls is increased.
      * <p>
-     * Returns false when the state is OPEN or FORCED_OPEN. Returns true when the state is CLOSED or
-     * DISABLED. Returns true when the state is HALF_OPEN and further test calls are allowed.
-     * Returns false when the state is HALF_OPEN and the number of test calls has been reached. If
-     * the state is HALF_OPEN, the number of allowed test calls is decreased. Important: Make sure
-     * to call onSuccess or onError after the call is finished. If the call is cancelled before it
+     * Returns false when the state is OPEN or FORCED_OPEN. Returns true when the
+     * state is CLOSED or
+     * DISABLED. Returns true when the state is HALF_OPEN and further test calls are
+     * allowed.
+     * Returns false when the state is HALF_OPEN and the number of test calls has
+     * been reached. If
+     * the state is HALF_OPEN, the number of allowed test calls is decreased.
+     * Important: Make sure
+     * to call onSuccess or onError after the call is finished. If the call is
+     * cancelled before it
      * is invoked, you have to release the permission again.
      *
      * @return {@code true} if a permission was acquired and {@code false} otherwise
@@ -448,26 +476,37 @@ public interface CircuitBreaker {
     /**
      * Releases a permission.
      * <p>
-     * Should only be used when a permission was acquired but not used. Otherwise use {@link
+     * Should only be used when a permission was acquired but not used. Otherwise
+     * use {@link
      * CircuitBreaker#onSuccess(long, TimeUnit)} or
-     * {@link CircuitBreaker#onError(long, TimeUnit, Throwable)} to signal a completed or failed call.
+     * {@link CircuitBreaker#onError(long, TimeUnit, Throwable)} to signal a
+     * completed or failed call.
      * <p>
-     * If the state is HALF_OPEN, the number of allowed test calls is increased by one.
+     * If the state is HALF_OPEN, the number of allowed test calls is increased by
+     * one.
      */
     void releasePermission();
 
     /**
-     * Try to obtain a permission to execute a call. If a call is not permitted, the number of not
+     * Try to obtain a permission to execute a call. If a call is not permitted, the
+     * number of not
      * permitted calls is increased.
      * <p>
-     * Throws a CallNotPermittedException when the state is OPEN or FORCED_OPEN. Returns when the
-     * state is CLOSED or DISABLED. Returns when the state is HALF_OPEN and further test calls are
-     * allowed. Throws a CallNotPermittedException when the state is HALF_OPEN and the number of
-     * test calls has been reached. If the state is HALF_OPEN, the number of allowed test calls is
-     * decreased. Important: Make sure to call onSuccess or onError after the call is finished. If
-     * the call is cancelled before it is invoked, you have to release the permission again.
+     * Throws a CallNotPermittedException when the state is OPEN or FORCED_OPEN.
+     * Returns when the
+     * state is CLOSED or DISABLED. Returns when the state is HALF_OPEN and further
+     * test calls are
+     * allowed. Throws a CallNotPermittedException when the state is HALF_OPEN and
+     * the number of
+     * test calls has been reached. If the state is HALF_OPEN, the number of allowed
+     * test calls is
+     * decreased. Important: Make sure to call onSuccess or onError after the call
+     * is finished. If
+     * the call is cancelled before it is invoked, you have to release the
+     * permission again.
      *
-     * @throws CallNotPermittedException when CircuitBreaker is OPEN or HALF_OPEN and no further
+     * @throws CallNotPermittedException when CircuitBreaker is OPEN or HALF_OPEN
+     *                                   and no further
      *                                   test calls are permitted.
      */
     void acquirePermission();
@@ -509,25 +548,30 @@ public interface CircuitBreaker {
     void reset();
 
     /**
-     * Transitions the state machine to CLOSED state. This call is idempotent and will not have
+     * Transitions the state machine to CLOSED state. This call is idempotent and
+     * will not have
      * any effect if the state machine is already in CLOSED state.
      * <p>
-     * Should only be used, when you want to force a state transition. State transition are normally
+     * Should only be used, when you want to force a state transition. State
+     * transition are normally
      * done internally.
      */
     void transitionToClosedState();
 
     /**
-     * Transitions the state machine to OPEN state. This call is idempotent and will not have
+     * Transitions the state machine to OPEN state. This call is idempotent and will
+     * not have
      * any effect if the state machine is already in OPEN state.
      * <p>
-     * Should only be used, when you want to force a state transition. State transition are normally
+     * Should only be used, when you want to force a state transition. State
+     * transition are normally
      * done internally.
      */
     void transitionToOpenState();
 
     /**
-     * Same as {@link #transitionToOpenState()} but waits in open state for the given amount of time
+     * Same as {@link #transitionToOpenState()} but waits in open state for the
+     * given amount of time
      * instead of relaying on configurations to determine it.
      *
      * @param waitDuration how long should we wait in open state
@@ -535,7 +579,8 @@ public interface CircuitBreaker {
     void transitionToOpenStateFor(Duration waitDuration);
 
     /**
-     * Same as {@link #transitionToOpenState()} but waits in open state until the given in time
+     * Same as {@link #transitionToOpenState()} but waits in open state until the
+     * given in time
      * instead of relaying on configurations to determine it.
      *
      * @param waitUntil how long should we wait in open state
@@ -543,41 +588,51 @@ public interface CircuitBreaker {
     void transitionToOpenStateUntil(Instant waitUntil);
 
     /**
-     * Transitions the state machine to HALF_OPEN state. This call is idempotent and will not have
+     * Transitions the state machine to HALF_OPEN state. This call is idempotent and
+     * will not have
      * any effect if the state machine is already in HALF_OPEN state.
      * <p>
-     * Should only be used, when you want to force a state transition. State transition are normally
+     * Should only be used, when you want to force a state transition. State
+     * transition are normally
      * done internally.
      */
     void transitionToHalfOpenState();
 
     /**
-     * Transitions the state machine to a DISABLED state, stopping state transition, metrics and
+     * Transitions the state machine to a DISABLED state, stopping state transition,
+     * metrics and
      * event publishing. This call is idempotent and will not have any effect if the
      * state machine is already in DISABLED state.
      * <p>
-     * Should only be used, when you want to disable the circuit breaker allowing all calls to pass.
+     * Should only be used, when you want to disable the circuit breaker allowing
+     * all calls to pass.
      * To recover from this state you must force a new state transition
      */
     void transitionToDisabledState();
 
     /**
-     * Transitions the state machine to METRICS_ONLY state, stopping all state transitions but
-     * continues to capture metrics and publish events. This call is idempotent and will not have
+     * Transitions the state machine to METRICS_ONLY state, stopping all state
+     * transitions but
+     * continues to capture metrics and publish events. This call is idempotent and
+     * will not have
      * any effect if the state machine is already in METRICS_ONLY state.
      * <p>
-     * Should only be used when you want to collect metrics while keeping the circuit breaker
+     * Should only be used when you want to collect metrics while keeping the
+     * circuit breaker
      * disabled, allowing all calls to pass.
      * To recover from this state you must force a new state transition.
      */
     void transitionToMetricsOnlyState();
 
     /**
-     * Transitions the state machine to a FORCED_OPEN state,  stopping state transition, metrics and
-     * event publishing. This call is idempotent and will not have any effect if the state machine
+     * Transitions the state machine to a FORCED_OPEN state, stopping state
+     * transition, metrics and
+     * event publishing. This call is idempotent and will not have any effect if the
+     * state machine
      * is already in FORCED_OPEN state.
      * <p>
-     * Should only be used, when you want to disable the circuit breaker allowing no call to pass.
+     * Should only be used, when you want to disable the circuit breaker allowing no
+     * call to pass.
      * To recover from this state you must force a new state transition
      */
     void transitionToForcedOpenState();
@@ -625,7 +680,8 @@ public interface CircuitBreaker {
     EventPublisher getEventPublisher();
 
     /**
-     * Returns the current time with respect to the CircuitBreaker currentTimeFunction.
+     * Returns the current time with respect to the CircuitBreaker
+     * currentTimeFunction.
      * Returns System.nanoTime() by default.
      *
      * @return current timestamp
@@ -723,7 +779,7 @@ public interface CircuitBreaker {
      * @return a supplier which is decorated by a CircuitBreaker.
      */
     default <T> Supplier<CompletionStage<T>> decorateCompletionStage(
-        Supplier<CompletionStage<T>> supplier) {
+            Supplier<CompletionStage<T>> supplier) {
         return decorateCompletionStage(this, supplier);
     }
 
@@ -733,7 +789,8 @@ public interface CircuitBreaker {
      * @param checkedSupplier the original Supplier
      * @param <T>             the type of results supplied by this supplier
      * @return the result of the decorated Supplier.
-     * @throws Throwable if something goes wrong applying this function to the given arguments
+     * @throws Throwable if something goes wrong applying this function to the given
+     *                   arguments
      */
     default <T> T executeCheckedSupplier(CheckedSupplier<T> checkedSupplier) throws Throwable {
         return decorateCheckedSupplier(this, checkedSupplier).get();
@@ -792,9 +849,12 @@ public interface CircuitBreaker {
     }
 
     /**
-     * Returns a supplier of type Future which is decorated by a CircuitBreaker. The elapsed time
-     * includes {@link Future#get()} evaluation time even if the underlying call took less time to
-     * return. Any delays in evaluating Future by caller will add towards total time.
+     * Returns a supplier of type Future which is decorated by a CircuitBreaker. The
+     * elapsed time
+     * includes {@link Future#get()} evaluation time even if the underlying call
+     * took less time to
+     * return. Any delays in evaluating Future by caller will add towards total
+     * time.
      *
      * @param supplier the original supplier
      * @param <T>      the type of the returned CompletionStage's result
@@ -809,12 +869,14 @@ public interface CircuitBreaker {
      */
     enum State {
         /**
-         * A DISABLED breaker is not operating (no state transition, no events) and allowing all
+         * A DISABLED breaker is not operating (no state transition, no events) and
+         * allowing all
          * requests through.
          */
         DISABLED(3, false),
         /**
-         * A METRICS_ONLY breaker is collecting metrics, publishing events and allowing all requests
+         * A METRICS_ONLY breaker is collecting metrics, publishing events and allowing
+         * all requests
          * through but is not transitioning to other states.
          */
         METRICS_ONLY(5, true),
@@ -827,7 +889,8 @@ public interface CircuitBreaker {
          */
         OPEN(1, true),
         /**
-         * A FORCED_OPEN breaker is not operating (no state transition, no events) and not allowing
+         * A FORCED_OPEN breaker is not operating (no state transition, no events) and
+         * not allowing
          * any requests through.
          */
         FORCED_OPEN(4, false),
@@ -840,11 +903,16 @@ public interface CircuitBreaker {
         private final int order;
 
         /**
-         * Order is a FIXED integer, it should be preserved regardless of the ordinal number of the
-         * enumeration. While a State.ordinal() does mostly the same, it is prone to changing the
-         * order based on how the programmer  sets the enum. If more states are added the "order"
-         * should be preserved. For example, if there is a state inserted between CLOSED and
-         * HALF_OPEN (say FIXED_OPEN) then the order of HALF_OPEN remains at 2 and the new state
+         * Order is a FIXED integer, it should be preserved regardless of the ordinal
+         * number of the
+         * enumeration. While a State.ordinal() does mostly the same, it is prone to
+         * changing the
+         * order based on how the programmer sets the enum. If more states are added the
+         * "order"
+         * should be preserved. For example, if there is a state inserted between CLOSED
+         * and
+         * HALF_OPEN (say FIXED_OPEN) then the order of HALF_OPEN remains at 2 and the
+         * new state
          * takes 3 regardless of its order in the enum.
          *
          * @param order
@@ -899,8 +967,8 @@ public interface CircuitBreaker {
         METRICS_ONLY_TO_DISABLED(State.METRICS_ONLY, State.DISABLED);
 
         private static final Map<Map.Entry<State, State>, StateTransition> STATE_TRANSITION_MAP = Arrays
-            .stream(StateTransition.values())
-            .collect(Collectors.toMap(v -> Map.entry(v.fromState, v.toState), Function.identity()));
+                .stream(StateTransition.values())
+                .collect(Collectors.toMap(v -> Map.entry(v.fromState, v.toState), Function.identity()));
         private final State fromState;
         private final State toState;
 
@@ -910,9 +978,9 @@ public interface CircuitBreaker {
         }
 
         public static StateTransition transitionBetween(String name, State fromState,
-            State toState) {
+                State toState) {
             final StateTransition stateTransition = STATE_TRANSITION_MAP
-                .get(Map.entry(fromState, toState));
+                    .get(Map.entry(fromState, toState));
             if (stateTransition == null) {
                 throw new IllegalStateTransitionException(name, fromState, toState);
             }
@@ -941,34 +1009,35 @@ public interface CircuitBreaker {
      * An EventPublisher can be used to register event consumers.
      */
     interface EventPublisher extends
-        io.github.resilience4j.core.EventPublisher<CircuitBreakerEvent> {
+            io.github.resilience4j.core.EventPublisher<CircuitBreakerEvent> {
 
         EventPublisher onSuccess(EventConsumer<CircuitBreakerOnSuccessEvent> eventConsumer);
 
         EventPublisher onError(EventConsumer<CircuitBreakerOnErrorEvent> eventConsumer);
 
         EventPublisher onStateTransition(
-            EventConsumer<CircuitBreakerOnStateTransitionEvent> eventConsumer);
+                EventConsumer<CircuitBreakerOnStateTransitionEvent> eventConsumer);
 
         EventPublisher onReset(EventConsumer<CircuitBreakerOnResetEvent> eventConsumer);
 
         EventPublisher onIgnoredError(
-            EventConsumer<CircuitBreakerOnIgnoredErrorEvent> eventConsumer);
+                EventConsumer<CircuitBreakerOnIgnoredErrorEvent> eventConsumer);
 
         EventPublisher onCallNotPermitted(
-            EventConsumer<CircuitBreakerOnCallNotPermittedEvent> eventConsumer);
+                EventConsumer<CircuitBreakerOnCallNotPermittedEvent> eventConsumer);
 
         EventPublisher onFailureRateExceeded(
-            EventConsumer<CircuitBreakerOnFailureRateExceededEvent> eventConsumer);
+                EventConsumer<CircuitBreakerOnFailureRateExceededEvent> eventConsumer);
 
         EventPublisher onSlowCallRateExceeded(
-            EventConsumer<CircuitBreakerOnSlowCallRateExceededEvent> eventConsumer);
+                EventConsumer<CircuitBreakerOnSlowCallRateExceededEvent> eventConsumer);
     }
 
     interface Metrics {
 
         /**
-         * Returns the current failure rate in percentage. If the number of measured calls is below
+         * Returns the current failure rate in percentage. If the number of measured
+         * calls is below
          * the minimum number of measured calls, it returns -1.
          *
          * @return the failure rate in percentage
@@ -976,8 +1045,10 @@ public interface CircuitBreaker {
         float getFailureRate();
 
         /**
-         * Returns the current percentage of calls which were slower than a certain threshold. If
-         * the number of measured calls is below the minimum number of measured calls, it returns
+         * Returns the current percentage of calls which were slower than a certain
+         * threshold. If
+         * the number of measured calls is below the minimum number of measured calls,
+         * it returns
          * -1.
          *
          * @return the failure rate in percentage
@@ -985,24 +1056,30 @@ public interface CircuitBreaker {
         float getSlowCallRate();
 
         /**
-         * Returns the current total number of calls which were slower than a certain threshold.
+         * Returns the current total number of calls which were slower than a certain
+         * threshold.
          *
-         * @return the current total number of calls which were slower than a certain threshold
+         * @return the current total number of calls which were slower than a certain
+         *         threshold
          */
         int getNumberOfSlowCalls();
 
         /**
-         * Returns the current number of successful calls which were slower than a certain
+         * Returns the current number of successful calls which were slower than a
+         * certain
          * threshold.
          *
-         * @return the current number of successful calls which were slower than a certain threshold
+         * @return the current number of successful calls which were slower than a
+         *         certain threshold
          */
         int getNumberOfSlowSuccessfulCalls();
 
         /**
-         * Returns the current number of failed calls which were slower than a certain threshold.
+         * Returns the current number of failed calls which were slower than a certain
+         * threshold.
          *
-         * @return the current number of failed calls which were slower than a certain threshold
+         * @return the current number of failed calls which were slower than a certain
+         *         threshold
          */
         int getNumberOfSlowFailedCalls();
 
@@ -1023,8 +1100,10 @@ public interface CircuitBreaker {
         /**
          * Returns the current number of not permitted calls, when the state is OPEN.
          * <p>
-         * The number of denied calls is always 0, when the CircuitBreaker state is CLOSED or
-         * HALF_OPEN. The number of denied calls is only increased when the CircuitBreaker state is
+         * The number of denied calls is always 0, when the CircuitBreaker state is
+         * CLOSED or
+         * HALF_OPEN. The number of denied calls is only increased when the
+         * CircuitBreaker state is
          * OPEN.
          *
          * @return the current number of not permitted calls
@@ -1040,7 +1119,8 @@ public interface CircuitBreaker {
     }
 
     /**
-     * This class decorates future to add CircuitBreaking functionality around invocation.
+     * This class decorates future to add CircuitBreaking functionality around
+     * invocation.
      *
      * @param <T> of return type
      */
@@ -1081,36 +1161,32 @@ public interface CircuitBreaker {
             try {
                 T v = future.get();
                 onceToCircuitbreaker
-                    .applyOnce(cb ->
-                        cb.onResult(cb.getCurrentTimestamp() - start, cb.getTimestampUnit(), v)
-                    );
+                        .applyOnce(cb -> cb.onResult(cb.getCurrentTimestamp() - start, cb.getTimestampUnit(), v));
                 return v;
             } catch (CancellationException | InterruptedException e) {
                 onceToCircuitbreaker.applyOnce(cb -> cb.releasePermission());
                 throw e;
             } catch (Exception e) {
                 onceToCircuitbreaker.applyOnce(
-                    cb -> cb.onError(cb.getCurrentTimestamp() - start, cb.getTimestampUnit(), e));
+                        cb -> cb.onError(cb.getCurrentTimestamp() - start, cb.getTimestampUnit(), e));
                 throw e;
             }
         }
 
         @Override
         public T get(long timeout, TimeUnit unit)
-            throws InterruptedException, ExecutionException, TimeoutException {
+                throws InterruptedException, ExecutionException, TimeoutException {
             try {
                 T v = future.get(timeout, unit);
                 onceToCircuitbreaker
-                    .applyOnce(cb ->
-                        cb.onResult(cb.getCurrentTimestamp()  - start, cb.getTimestampUnit(), v)
-                    );
+                        .applyOnce(cb -> cb.onResult(cb.getCurrentTimestamp() - start, cb.getTimestampUnit(), v));
                 return v;
             } catch (CancellationException | InterruptedException e) {
                 onceToCircuitbreaker.applyOnce(CircuitBreaker::releasePermission);
                 throw e;
             } catch (Exception e) {
                 onceToCircuitbreaker.applyOnce(
-                    cb -> cb.onError(cb.getCurrentTimestamp() - start, cb.getTimestampUnit(), e));
+                        cb -> cb.onError(cb.getCurrentTimestamp() - start, cb.getTimestampUnit(), e));
                 throw e;
             }
         }

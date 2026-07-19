@@ -71,7 +71,7 @@ class CircuitBreakerTest {
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorld()).willReturn("Hello world");
         Supplier<String> supplier = circuitBreaker
-            .decorateSupplier(helloWorldService::returnHelloWorld);
+                .decorateSupplier(helloWorldService::returnHelloWorld);
 
         String result = supplier.get();
 
@@ -105,10 +105,10 @@ class CircuitBreakerTest {
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorld()).willThrow(new RuntimeException("BAM!"));
         Supplier<String> supplier = circuitBreaker
-            .decorateSupplier(helloWorldService::returnHelloWorld);
+                .decorateSupplier(helloWorldService::returnHelloWorld);
 
         assertThatThrownBy(supplier::get)
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
         assertThat(metrics.getNumberOfSuccessfulCalls()).isZero();
@@ -123,7 +123,7 @@ class CircuitBreakerTest {
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorldWithException()).willReturn("Hello world");
         CheckedSupplier<String> checkedSupplier = circuitBreaker
-            .decorateCheckedSupplier(helloWorldService::returnHelloWorldWithException);
+                .decorateCheckedSupplier(helloWorldService::returnHelloWorldWithException);
 
         String result = checkedSupplier.get();
 
@@ -134,7 +134,6 @@ class CircuitBreakerTest {
         then(helloWorldService).should().returnHelloWorldWithException();
     }
 
-
     @Test
     void shouldDecorateCheckedSupplierAndReturnWithException() throws Throwable {
         CircuitBreakerRegistry circuitBreakerRegistry = CircuitBreakerRegistry.ofDefaults();
@@ -142,12 +141,12 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorldWithException())
-            .willThrow(new RuntimeException("BAM!"));
+                .willThrow(new RuntimeException("BAM!"));
         CheckedSupplier<String> checkedSupplier = circuitBreaker
-            .decorateCheckedSupplier(helloWorldService::returnHelloWorldWithException);
+                .decorateCheckedSupplier(helloWorldService::returnHelloWorldWithException);
 
         assertThatThrownBy(checkedSupplier::get)
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
         assertThat(metrics.getNumberOfSuccessfulCalls()).isZero();
@@ -162,7 +161,7 @@ class CircuitBreakerTest {
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorldWithException()).willReturn("Hello world");
         Callable<String> callable = circuitBreaker
-            .decorateCallable(helloWorldService::returnHelloWorldWithException);
+                .decorateCallable(helloWorldService::returnHelloWorldWithException);
 
         String result = callable.call();
 
@@ -181,7 +180,7 @@ class CircuitBreakerTest {
         given(helloWorldService.returnHelloWorldWithException()).willReturn("Hello world");
 
         String result = circuitBreaker
-            .executeCallable(helloWorldService::returnHelloWorldWithException);
+                .executeCallable(helloWorldService::returnHelloWorldWithException);
 
         assertThat(result).isEqualTo("Hello world");
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
@@ -197,12 +196,12 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorldWithException())
-            .willThrow(new RuntimeException("BAM!"));
+                .willThrow(new RuntimeException("BAM!"));
         Callable<String> callable = circuitBreaker
-            .decorateCallable(helloWorldService::returnHelloWorldWithException);
+                .decorateCallable(helloWorldService::returnHelloWorldWithException);
 
         assertThatThrownBy(callable::call)
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
         assertThat(metrics.getNumberOfSuccessfulCalls()).isZero();
@@ -216,7 +215,7 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         CheckedRunnable checkedRunnable = circuitBreaker
-            .decorateCheckedRunnable(helloWorldService::sayHelloWorldWithException);
+                .decorateCheckedRunnable(helloWorldService::sayHelloWorldWithException);
 
         checkedRunnable.run();
 
@@ -237,7 +236,7 @@ class CircuitBreakerTest {
         });
 
         assertThatThrownBy(checkedRunnable::run)
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
         assertThat(metrics.getNumberOfSuccessfulCalls()).isZero();
@@ -285,7 +284,7 @@ class CircuitBreakerTest {
         });
 
         assertThatThrownBy(runnable::run)
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
         assertThat(metrics.getNumberOfSuccessfulCalls()).isZero();
@@ -298,7 +297,7 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         Consumer<String> consumer = circuitBreaker
-            .decorateConsumer(helloWorldService::sayHelloWorldWithName);
+                .decorateConsumer(helloWorldService::sayHelloWorldWithName);
 
         consumer.accept("Tom");
 
@@ -319,7 +318,7 @@ class CircuitBreakerTest {
         });
 
         assertThatThrownBy(() -> consumer.accept("Tom"))
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
         assertThat(metrics.getNumberOfSuccessfulCalls()).isZero();
@@ -332,7 +331,7 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         CheckedConsumer<String> checkedConsumer = circuitBreaker
-            .decorateCheckedConsumer(helloWorldService::sayHelloWorldWithNameWithException);
+                .decorateCheckedConsumer(helloWorldService::sayHelloWorldWithNameWithException);
 
         checkedConsumer.accept("Tom");
 
@@ -349,12 +348,12 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         int numberOfBufferedCallsBefore = metrics.getNumberOfBufferedCalls();
         CheckedConsumer<String> checkedConsumer = circuitBreaker
-            .decorateCheckedConsumer((value) -> {
-                throw new RuntimeException("BAM!");
-            });
+                .decorateCheckedConsumer((value) -> {
+                    throw new RuntimeException("BAM!");
+                });
 
         assertThatThrownBy(() -> checkedConsumer.accept("Tom"))
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(numberOfBufferedCallsBefore).isZero();
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
@@ -369,7 +368,7 @@ class CircuitBreakerTest {
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorldWithName("Tom")).willReturn("Hello world Tom");
         Function<String, String> function = CircuitBreaker
-            .decorateFunction(circuitBreaker, helloWorldService::returnHelloWorldWithName);
+                .decorateFunction(circuitBreaker, helloWorldService::returnHelloWorldWithName);
 
         String result = function.apply("Tom");
 
@@ -387,12 +386,12 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorldWithName("Tom"))
-            .willThrow(new RuntimeException("BAM!"));
+                .willThrow(new RuntimeException("BAM!"));
         Function<String, String> function = CircuitBreaker
-            .decorateFunction(circuitBreaker, helloWorldService::returnHelloWorldWithName);
+                .decorateFunction(circuitBreaker, helloWorldService::returnHelloWorldWithName);
 
         assertThatThrownBy(() -> function.apply("Tom"))
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
         assertThat(metrics.getNumberOfSuccessfulCalls()).isZero();
@@ -405,10 +404,10 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorldWithNameWithException("Tom"))
-            .willReturn("Hello world Tom");
+                .willReturn("Hello world Tom");
         CheckedFunction<String, String> function = CircuitBreaker
-            .decorateCheckedFunction(circuitBreaker,
-                helloWorldService::returnHelloWorldWithNameWithException);
+                .decorateCheckedFunction(circuitBreaker,
+                        helloWorldService::returnHelloWorldWithNameWithException);
 
         String result = function.apply("Tom");
 
@@ -419,7 +418,6 @@ class CircuitBreakerTest {
         then(helloWorldService).should().returnHelloWorldWithNameWithException("Tom");
     }
 
-
     @Test
     void shouldDecorateCheckedFunctionAndReturnWithException() throws Throwable {
         CircuitBreakerRegistry circuitBreakerRegistry = CircuitBreakerRegistry.ofDefaults();
@@ -427,13 +425,13 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         given(helloWorldService.returnHelloWorldWithNameWithException("Tom"))
-            .willThrow(new RuntimeException("BAM!"));
+                .willThrow(new RuntimeException("BAM!"));
         CheckedFunction<String, String> function = CircuitBreaker
-            .decorateCheckedFunction(circuitBreaker,
-                helloWorldService::returnHelloWorldWithNameWithException);
+                .decorateCheckedFunction(circuitBreaker,
+                        helloWorldService::returnHelloWorldWithNameWithException);
 
         assertThatThrownBy(() -> function.apply("Tom"))
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
         assertThat(metrics.getNumberOfSuccessfulCalls()).isZero();
@@ -443,11 +441,11 @@ class CircuitBreakerTest {
     void shouldReturnFailureWithCircuitBreakerOpenException() {
         // Given
         CircuitBreakerConfig circuitBreakerConfig = CircuitBreakerConfig.custom()
-            .slidingWindowSize(2)
-            .permittedNumberOfCallsInHalfOpenState(2)
-            .failureRateThreshold(50)
-            .waitDurationInOpenState(Duration.ofMillis(1000))
-            .build();
+                .slidingWindowSize(2)
+                .permittedNumberOfCallsInHalfOpenState(2)
+                .failureRateThreshold(50)
+                .waitDurationInOpenState(Duration.ofMillis(1000))
+                .build();
         CircuitBreaker circuitBreaker = CircuitBreaker.of("testName", circuitBreakerConfig);
         CheckedRunnable checkedRunnable = circuitBreaker.decorateCheckedRunnable(() -> {
             throw new RuntimeException("BAM!");
@@ -465,16 +463,16 @@ class CircuitBreakerTest {
 
         // When
         assertThatThrownBy(checkedRunnable::run)
-            .isInstanceOf(CallNotPermittedException.class);
+                .isInstanceOf(CallNotPermittedException.class);
     }
 
     @Test
     void shouldReturnFailureWithCircuitBreakerOpenIfCheckRequestedTransition() {
         // Given
         CircuitBreakerConfig circuitBreakerConfig = CircuitBreakerConfig.custom()
-            .transitionOnResult(ifFailedWith(AccessBanException.class)
-                .thenOpenFor(AccessBanException::getBanDuration))
-            .build();
+                .transitionOnResult(ifFailedWith(AccessBanException.class)
+                        .thenOpenFor(AccessBanException::getBanDuration))
+                .build();
         CircuitBreaker circuitBreaker = CircuitBreaker.of("testName", circuitBreakerConfig);
         CheckedRunnable checkedRunnable = circuitBreaker.decorateCheckedRunnable(() -> {
             throw new AccessBanException(Duration.ofHours(2));
@@ -482,7 +480,7 @@ class CircuitBreakerTest {
 
         // When
         assertThatThrownBy(checkedRunnable::run)
-            .isInstanceOf(AccessBanException.class);
+                .isInstanceOf(AccessBanException.class);
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.OPEN);
     }
 
@@ -490,9 +488,9 @@ class CircuitBreakerTest {
     void shouldReturnFailureWithCircuitBreakerClosedIfCheckDidNotRequestTransition() {
         // Given
         CircuitBreakerConfig circuitBreakerConfig = CircuitBreakerConfig.custom()
-            .transitionOnResult(ifFailedWith(AccessBanException.class)
-                .thenOpenFor(AccessBanException::getBanDuration))
-            .build();
+                .transitionOnResult(ifFailedWith(AccessBanException.class)
+                        .thenOpenFor(AccessBanException::getBanDuration))
+                .build();
         CircuitBreaker circuitBreaker = CircuitBreaker.of("testName", circuitBreakerConfig);
         CheckedRunnable checkedRunnable = circuitBreaker.decorateCheckedRunnable(() -> {
             throw new RuntimeException();
@@ -500,7 +498,7 @@ class CircuitBreakerTest {
 
         // When
         assertThatThrownBy(checkedRunnable::run)
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
     }
 
@@ -516,7 +514,7 @@ class CircuitBreakerTest {
         });
 
         assertThatThrownBy(checkedRunnable::run)
-            .isInstanceOf(RuntimeException.class);
+                .isInstanceOf(RuntimeException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
     }
@@ -525,11 +523,11 @@ class CircuitBreakerTest {
     void shouldNotRecordIOExceptionAsAFailure() {
         // tag::shouldNotRecordIOExceptionAsAFailure[]
         CircuitBreakerConfig circuitBreakerConfig = CircuitBreakerConfig.custom()
-            .slidingWindowSize(2)
-            .permittedNumberOfCallsInHalfOpenState(2)
-            .waitDurationInOpenState(Duration.ofMillis(1000))
-            .ignoreExceptions(IOException.class)
-            .build();
+                .slidingWindowSize(2)
+                .permittedNumberOfCallsInHalfOpenState(2)
+                .waitDurationInOpenState(Duration.ofMillis(1000))
+                .ignoreExceptions(IOException.class)
+                .build();
         CircuitBreaker circuitBreaker = CircuitBreaker.of("testName", circuitBreakerConfig);
         // Simulate a failure attempt
         circuitBreaker.onError(0, TimeUnit.NANOSECONDS, new HelloWorldException());
@@ -540,8 +538,9 @@ class CircuitBreakerTest {
         });
 
         assertThatThrownBy(checkedRunnable::run)
-            .isInstanceOf(IOException.class);
-        // CircuitBreaker is still CLOSED, because SocketTimeoutException has not been recorded as a failure
+                .isInstanceOf(IOException.class);
+        // CircuitBreaker is still CLOSED, because SocketTimeoutException has not been
+        // recorded as a failure
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
         // end::shouldNotRecordIOExceptionAsAFailure[]
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
@@ -553,9 +552,9 @@ class CircuitBreakerTest {
     void shouldThrowCircuitBreakerOpenException() {
         // tag::shouldThrowCircuitBreakerOpenException[]
         CircuitBreakerConfig circuitBreakerConfig = CircuitBreakerConfig.custom()
-            .slidingWindowSize(2)
-            .waitDurationInOpenState(Duration.ofMillis(1000))
-            .build();
+                .slidingWindowSize(2)
+                .waitDurationInOpenState(Duration.ofMillis(1000))
+                .build();
         CircuitBreaker circuitBreaker = CircuitBreaker.of("testName", circuitBreakerConfig);
         // Simulate a failure attempt
         circuitBreaker.onError(0, TimeUnit.NANOSECONDS, new RuntimeException());
@@ -568,7 +567,7 @@ class CircuitBreakerTest {
 
         // When I decorate my function and invoke the decorated function
         assertThatThrownBy(() -> circuitBreaker.decorateCheckedSupplier(() -> "Hello").get())
-            .isInstanceOf(CallNotPermittedException.class);
+                .isInstanceOf(CallNotPermittedException.class);
 
         // Then the call fails, because CircuitBreaker is OPEN
         // Exception is CallNotPermittedException
@@ -584,10 +583,10 @@ class CircuitBreakerTest {
         CircuitBreaker circuitBreaker = CircuitBreaker.ofDefaults("backendName");
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
         Supplier<String> decoratedSupplier = circuitBreaker
-            .decorateSupplier(() -> "This can be any method which returns: 'Hello");
+                .decorateSupplier(() -> "This can be any method which returns: 'Hello");
 
         CompletableFuture<String> future = CompletableFuture.supplyAsync(decoratedSupplier)
-            .thenApply(value -> value + " world'");
+                .thenApply(value -> value + " world'");
 
         assertThat(future.get()).isEqualTo("This can be any method which returns: 'Hello world'");
         // end::shouldInvokeAsyncApply[]
@@ -598,18 +597,18 @@ class CircuitBreakerTest {
 
     @Test
     void shouldDecorateCompletionStageAndReturnWithSuccess()
-        throws Exception {
+            throws Exception {
         CircuitBreaker circuitBreaker = CircuitBreaker.ofDefaults("backendName");
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
         given(helloWorldService.returnHelloWorld()).willReturn("Hello");
-        Supplier<CompletionStage<String>> completionStageSupplier =
-            () -> CompletableFuture.supplyAsync(helloWorldService::returnHelloWorld);
-        Supplier<CompletionStage<String>> decoratedCompletionStageSupplier =
-            circuitBreaker.decorateCompletionStage(completionStageSupplier);
+        Supplier<CompletionStage<String>> completionStageSupplier = () -> CompletableFuture
+                .supplyAsync(helloWorldService::returnHelloWorld);
+        Supplier<CompletionStage<String>> decoratedCompletionStageSupplier = circuitBreaker
+                .decorateCompletionStage(completionStageSupplier);
 
         CompletionStage<String> decoratedCompletionStage = decoratedCompletionStageSupplier
-            .get()
-            .thenApply(value -> value + " world");
+                .get()
+                .thenApply(value -> value + " world");
 
         assertThat(decoratedCompletionStage.toCompletableFuture().get()).isEqualTo("Hello world");
         then(helloWorldService).should().returnHelloWorld();
@@ -618,18 +617,17 @@ class CircuitBreakerTest {
         assertThat(metrics.getNumberOfFailedCalls()).isZero();
     }
 
-
     @Test
     void shouldExecuteCompletionStageAndReturnWithSuccess()
-        throws Exception {
+            throws Exception {
         CircuitBreaker circuitBreaker = CircuitBreaker.ofDefaults("backendName");
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
         given(helloWorldService.returnHelloWorld()).willReturn("Hello");
 
         CompletionStage<String> decoratedCompletionStage = circuitBreaker
-            .executeCompletionStage(
-                () -> CompletableFuture.supplyAsync(helloWorldService::returnHelloWorld))
-            .thenApply(value -> value + " world");
+                .executeCompletionStage(
+                        () -> CompletableFuture.supplyAsync(helloWorldService::returnHelloWorld))
+                .thenApply(value -> value + " world");
 
         assertThat(decoratedCompletionStage.toCompletableFuture().get()).isEqualTo("Hello world");
         then(helloWorldService).should().returnHelloWorld();
@@ -640,12 +638,12 @@ class CircuitBreakerTest {
 
     @Test
     void shouldExecuteVoidCompletionStageAndReturnWithSuccess()
-        throws Exception {
+            throws Exception {
         CircuitBreaker circuitBreaker = CircuitBreaker.ofDefaults("backendName");
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
         CompletionStage<Void> decoratedCompletionStage = circuitBreaker
-            .executeCompletionStage(
-                () -> CompletableFuture.runAsync(helloWorldService::sayHelloWorld));
+                .executeCompletionStage(
+                        () -> CompletableFuture.runAsync(helloWorldService::sayHelloWorld));
 
         decoratedCompletionStage.toCompletableFuture().get();
 
@@ -662,14 +660,14 @@ class CircuitBreakerTest {
         Supplier<CompletionStage<String>> completionStageSupplier = () -> {
             throw new CompletionException(new RuntimeException("BAM! At sync stage"));
         };
-        Supplier<CompletionStage<String>> decoratedCompletionStageSupplier =
-            circuitBreaker.decorateCompletionStage(completionStageSupplier);
+        Supplier<CompletionStage<String>> decoratedCompletionStageSupplier = circuitBreaker
+                .decorateCompletionStage(completionStageSupplier);
 
         CompletionStage<String> decoratedCompletionStage = decoratedCompletionStageSupplier.get();
 
         assertThatThrownBy(decoratedCompletionStage.toCompletableFuture()::get)
-            .isInstanceOf(ExecutionException.class)
-            .hasCause(new RuntimeException("BAM! At sync stage"));
+                .isInstanceOf(ExecutionException.class)
+                .hasCause(new RuntimeException("BAM! At sync stage"));
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
@@ -680,17 +678,17 @@ class CircuitBreakerTest {
         CircuitBreaker circuitBreaker = CircuitBreaker.ofDefaults("backendName");
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
         given(helloWorldService.returnHelloWorld())
-            .willThrow(new RuntimeException("BAM! At async stage"));
-        Supplier<CompletionStage<String>> completionStageSupplier =
-            () -> CompletableFuture.supplyAsync(helloWorldService::returnHelloWorld);
-        Supplier<CompletionStage<String>> decoratedCompletionStageSupplier =
-            circuitBreaker.decorateCompletionStage(completionStageSupplier);
+                .willThrow(new RuntimeException("BAM! At async stage"));
+        Supplier<CompletionStage<String>> completionStageSupplier = () -> CompletableFuture
+                .supplyAsync(helloWorldService::returnHelloWorld);
+        Supplier<CompletionStage<String>> decoratedCompletionStageSupplier = circuitBreaker
+                .decorateCompletionStage(completionStageSupplier);
 
         CompletionStage<String> decoratedCompletionStage = decoratedCompletionStageSupplier.get();
 
         assertThatThrownBy(decoratedCompletionStage.toCompletableFuture()::get)
-            .isInstanceOf(ExecutionException.class)
-            .hasCause(new RuntimeException("BAM! At async stage"));
+                .isInstanceOf(ExecutionException.class)
+                .hasCause(new RuntimeException("BAM! At async stage"));
         then(helloWorldService).should().returnHelloWorld();
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
@@ -700,19 +698,19 @@ class CircuitBreakerTest {
     @Test
     void shouldDecorateCompletionStageAndIgnoreHelloWorldException() {
         CircuitBreakerConfig config = CircuitBreakerConfig.custom()
-            .ignoreExceptions(HelloWorldException.class)
-            .build();
+                .ignoreExceptions(HelloWorldException.class)
+                .build();
         CircuitBreaker circuitBreaker = CircuitBreaker.of("backendName", config);
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
         given(helloWorldService.returnHelloWorld()).willThrow(new HelloWorldException());
-        Supplier<CompletionStage<String>> completionStageSupplier =
-            () -> CompletableFuture.supplyAsync(helloWorldService::returnHelloWorld);
+        Supplier<CompletionStage<String>> completionStageSupplier = () -> CompletableFuture
+                .supplyAsync(helloWorldService::returnHelloWorld);
 
         CompletionStage<String> stringCompletionStage = circuitBreaker
-            .executeCompletionStage(completionStageSupplier);
+                .executeCompletionStage(completionStageSupplier);
 
         assertThatThrownBy(stringCompletionStage.toCompletableFuture()::get)
-            .isInstanceOf(ExecutionException.class).hasCause(new HelloWorldException());
+                .isInstanceOf(ExecutionException.class).hasCause(new HelloWorldException());
         then(helloWorldService).should().returnHelloWorld();
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
@@ -724,11 +722,12 @@ class CircuitBreakerTest {
         // tag::shouldChainDecoratedFunctions[]
         CircuitBreaker circuitBreaker = CircuitBreaker.ofDefaults("testName");
         CircuitBreaker anotherCircuitBreaker = CircuitBreaker.ofDefaults("anotherTestName");
-        // When I create a Supplier and a Function which are decorated by different CircuitBreakers
+        // When I create a Supplier and a Function which are decorated by different
+        // CircuitBreakers
         CheckedSupplier<String> decoratedSupplier = CircuitBreaker
-            .decorateCheckedSupplier(circuitBreaker, () -> "Hello");
+                .decorateCheckedSupplier(circuitBreaker, () -> "Hello");
         CheckedFunction<String, String> decoratedFunction = CircuitBreaker
-            .decorateCheckedFunction(anotherCircuitBreaker, (input) -> input + " world");
+                .decorateCheckedFunction(anotherCircuitBreaker, (input) -> input + " world");
 
         // and I chain a function with map
         String result = decoratedFunction.apply(decoratedSupplier.get());
@@ -746,7 +745,7 @@ class CircuitBreakerTest {
     @Test
     void createWithNullConfig() {
         assertThatThrownBy(() -> CircuitBreaker.of("test", (CircuitBreakerConfig) null))
-            .isInstanceOf(NullPointerException.class).hasMessage("Config must not be null");
+                .isInstanceOf(NullPointerException.class).hasMessage("Config must not be null");
     }
 
     @Test
@@ -755,7 +754,7 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         given(helloWorldService.returnHelloWorld()).willThrow(new StackOverflowError("BAM!"));
         Supplier<String> supplier = circuitBreaker
-            .decorateSupplier(helloWorldService::returnHelloWorld);
+                .decorateSupplier(helloWorldService::returnHelloWorld);
 
         assertThatThrownBy(supplier::get).isInstanceOf(StackOverflowError.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
@@ -778,7 +777,7 @@ class CircuitBreakerTest {
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
 
         Supplier<Future<String>> supplier = circuitBreaker.decorateFuture(
-            helloWorldService::returnHelloWorldFuture);
+                helloWorldService::returnHelloWorldFuture);
 
         String value = supplier.get().get();
 
@@ -803,9 +802,9 @@ class CircuitBreakerTest {
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
 
         Supplier<Future<String>> supplier = circuitBreaker.decorateFuture(
-            helloWorldService::returnHelloWorldFuture);
+                helloWorldService::returnHelloWorldFuture);
 
-        //fetching value multiple time should evaluate CB logic only once
+        // fetching value multiple time should evaluate CB logic only once
         Future<String> decoratedFuture = supplier.get();
         decoratedFuture.get();
         decoratedFuture.get();
@@ -825,25 +824,25 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
 
-        //create a Future
+        // create a Future
         @SuppressWarnings("unchecked")
         Future<String> future = mock(Future.class);
         given(future.get()).willThrow(new ExecutionException(new RuntimeException("BAM!")));
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
 
         Supplier<Future<String>> supplier = circuitBreaker.decorateFuture(
-            helloWorldService::returnHelloWorldFuture);
+                helloWorldService::returnHelloWorldFuture);
 
-        //fetching value multiple time should evaluate CB logic only once
+        // fetching value multiple time should evaluate CB logic only once
         Future<String> decoratedFuture = supplier.get();
 
-        //evaluate future three times
+        // evaluate future three times
         Throwable thrown = catchThrowable(() -> decoratedFuture.get());
         catchThrowable(() -> decoratedFuture.get());
         catchThrowable(() -> decoratedFuture.get());
 
         assertThat(thrown).isInstanceOf(ExecutionException.class)
-            .hasCauseInstanceOf(RuntimeException.class);
+                .hasCauseInstanceOf(RuntimeException.class);
         assertThat(thrown.getCause().getMessage()).isEqualTo("BAM!");
 
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
@@ -862,12 +861,12 @@ class CircuitBreakerTest {
         given(helloWorldService.returnHelloWorldFuture()).willThrow(new RuntimeException("BAM!"));
 
         Supplier<Future<String>> supplier = circuitBreaker.decorateFuture(
-            helloWorldService::returnHelloWorldFuture);
+                helloWorldService::returnHelloWorldFuture);
 
         Throwable thrown = catchThrowable(() -> supplier.get());
 
         assertThat(thrown).isInstanceOf(RuntimeException.class)
-            .hasMessage("BAM!");
+                .hasMessage("BAM!");
 
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
@@ -882,19 +881,19 @@ class CircuitBreakerTest {
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
 
-        //create a Future
+        // create a Future
         @SuppressWarnings("unchecked")
         Future<String> future = mock(Future.class);
         given(future.get()).willThrow(new ExecutionException(new RuntimeException("BAM!")));
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
 
         Supplier<Future<String>> supplier = circuitBreaker.decorateFuture(
-            helloWorldService::returnHelloWorldFuture);
+                helloWorldService::returnHelloWorldFuture);
 
         Throwable thrown = catchThrowable(() -> supplier.get().get());
 
         assertThat(thrown).isInstanceOf(ExecutionException.class)
-            .hasCauseInstanceOf(RuntimeException.class);
+                .hasCauseInstanceOf(RuntimeException.class);
         assertThat(thrown.getCause().getMessage()).isEqualTo("BAM!");
 
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
@@ -917,7 +916,7 @@ class CircuitBreakerTest {
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
 
         Supplier<Future<String>> supplier = circuitBreaker.decorateFuture(
-            helloWorldService::returnHelloWorldFuture);
+                helloWorldService::returnHelloWorldFuture);
 
         Throwable thrown = catchThrowable(() -> supplier.get().get());
 
@@ -941,11 +940,12 @@ class CircuitBreakerTest {
         given(future.get()).willThrow(new ExecutionException(new InterruptedException()));
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
 
-        // If interrupt is called on the Task thread than InterruptedException is thrown wrapped in
+        // If interrupt is called on the Task thread than InterruptedException is thrown
+        // wrapped in
         // ExecutionException where as if current thread gets interrupted it throws
         // InterruptedException directly.
         Supplier<Future<String>> supplier = circuitBreaker.decorateFuture(
-            helloWorldService::returnHelloWorldFuture);
+                helloWorldService::returnHelloWorldFuture);
 
         Throwable thrown = catchThrowable(() -> supplier.get().get());
 
@@ -973,7 +973,7 @@ class CircuitBreakerTest {
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
 
         Supplier<Future<String>> decoratedFuture = circuitBreaker.decorateFuture(
-            helloWorldService::returnHelloWorldFuture);
+                helloWorldService::returnHelloWorldFuture);
 
         Throwable thrown = catchThrowable(() -> decoratedFuture.get().get());
 
@@ -999,9 +999,9 @@ class CircuitBreakerTest {
         given(future.get(anyLong(), any(TimeUnit.class))).willThrow(new TimeoutException());
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
 
-        //Decorating future likely to throw timeout exception
+        // Decorating future likely to throw timeout exception
         Supplier<Future<String>> supplier = circuitBreaker.decorateFuture(
-            helloWorldService::returnHelloWorldFuture);
+                helloWorldService::returnHelloWorldFuture);
 
         Throwable thrown = catchThrowable(() -> supplier.get().get(5, TimeUnit.SECONDS));
 
@@ -1017,11 +1017,11 @@ class CircuitBreakerTest {
     void shouldReturnFailureWithCircuitBreakerOpenExceptionWithFutures() throws Exception {
         // Given
         CircuitBreakerConfig circuitBreakerConfig = CircuitBreakerConfig.custom()
-            .slidingWindowSize(2)
-            .permittedNumberOfCallsInHalfOpenState(2)
-            .failureRateThreshold(50)
-            .waitDurationInOpenState(Duration.ofMillis(1000))
-            .build();
+                .slidingWindowSize(2)
+                .permittedNumberOfCallsInHalfOpenState(2)
+                .failureRateThreshold(50)
+                .waitDurationInOpenState(Duration.ofMillis(1000))
+                .build();
         CircuitBreaker circuitBreaker = CircuitBreaker.of("testName", circuitBreakerConfig);
 
         @SuppressWarnings("unchecked")
@@ -1030,7 +1030,7 @@ class CircuitBreakerTest {
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
 
         Supplier<Future<String>> futureSupplier = circuitBreaker
-            .decorateFuture(helloWorldService::returnHelloWorldFuture);
+                .decorateFuture(helloWorldService::returnHelloWorldFuture);
 
         // When
         circuitBreaker.onError(0, TimeUnit.NANOSECONDS, new RuntimeException());
@@ -1047,8 +1047,8 @@ class CircuitBreakerTest {
 
         // Then
         assertThat(thrown)
-            .isInstanceOf(ExecutionException.class)
-            .hasCauseInstanceOf(CallNotPermittedException.class);
+                .isInstanceOf(ExecutionException.class)
+                .hasCauseInstanceOf(CallNotPermittedException.class);
         assertThat(metrics.getNumberOfBufferedCalls()).isEqualTo(2);
         assertThat(metrics.getNumberOfFailedCalls()).isEqualTo(2);
         assertThat(metrics.getNumberOfNotPermittedCalls()).isOne();
@@ -1061,11 +1061,11 @@ class CircuitBreakerTest {
     void shouldNotRecordIOExceptionAsAFailureWithFuture() throws Exception {
         // tag::shouldNotRecordIOExceptionAsAFailure[]
         CircuitBreakerConfig circuitBreakerConfig = CircuitBreakerConfig.custom()
-            .slidingWindowSize(2)
-            .permittedNumberOfCallsInHalfOpenState(2)
-            .waitDurationInOpenState(Duration.ofMillis(1000))
-            .ignoreExceptions(IOException.class)
-            .build();
+                .slidingWindowSize(2)
+                .permittedNumberOfCallsInHalfOpenState(2)
+                .waitDurationInOpenState(Duration.ofMillis(1000))
+                .ignoreExceptions(IOException.class)
+                .build();
         CircuitBreaker circuitBreaker = CircuitBreaker.of("testName", circuitBreakerConfig);
         // Simulate a failure attempt
         circuitBreaker.onError(0, TimeUnit.NANOSECONDS, new HelloWorldException());
@@ -1077,13 +1077,14 @@ class CircuitBreakerTest {
         given(future.get()).willThrow(new ExecutionException(new SocketTimeoutException("BAM!")));
         given(helloWorldService.returnHelloWorldFuture()).willReturn(future);
         Supplier<Future<String>> futureSupplier = circuitBreaker
-            .decorateFuture(helloWorldService::returnHelloWorldFuture);
+                .decorateFuture(helloWorldService::returnHelloWorldFuture);
 
         // When
         Throwable thrown = catchThrowable(() -> futureSupplier.get().get());
 
-        //Then
-        // CircuitBreaker is still CLOSED, because SocketTimeoutException has not been recorded as a failure
+        // Then
+        // CircuitBreaker is still CLOSED, because SocketTimeoutException has not been
+        // recorded as a failure
         assertThat(circuitBreaker.getState()).isEqualTo(CircuitBreaker.State.CLOSED);
         assertThat(thrown)
                 // end::shouldNotRecordIOExceptionAsAFailure[]
@@ -1092,7 +1093,7 @@ class CircuitBreakerTest {
 
         CircuitBreaker.Metrics metrics = circuitBreaker.getMetrics();
         assertThat(metrics.getNumberOfBufferedCalls()).isOne();
-        //this failure is because of HelloWorldException thrown earlier
+        // this failure is because of HelloWorldException thrown earlier
         assertThat(metrics.getNumberOfFailedCalls()).isOne();
 
         then(helloWorldService).should().returnHelloWorldFuture();
@@ -1107,16 +1108,17 @@ class CircuitBreakerTest {
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         circuitBreaker.transitionToOpenState();
 
-        //If interrupt is called on the Task thread than InterruptedException is thrown wrapped in
+        // If interrupt is called on the Task thread than InterruptedException is thrown
+        // wrapped in
         // ExecutionException where as if current thread gets interrupted it throws
         // InterruptedException directly.
         Supplier<Future<String>> futureSupplier = circuitBreaker
-            .decorateFuture(helloWorldService::returnHelloWorldFuture);
+                .decorateFuture(helloWorldService::returnHelloWorldFuture);
 
         Throwable thrown = catchThrowable(() -> futureSupplier.get().get());
         assertThat(thrown)
-            .isInstanceOf(ExecutionException.class)
-            .hasCauseInstanceOf(CallNotPermittedException.class);
+                .isInstanceOf(ExecutionException.class)
+                .hasCauseInstanceOf(CallNotPermittedException.class);
 
         assertThat(metrics.getNumberOfBufferedCalls()).isZero();
         assertThat(metrics.getNumberOfNotPermittedCalls()).isOne();
